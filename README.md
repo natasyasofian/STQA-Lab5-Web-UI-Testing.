@@ -1,0 +1,1 @@
+# STQA-Lab5-Web-UI-Testing.
