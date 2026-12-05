@@ -1,0 +1,26 @@
+
+import { Page, Locator } from '@playwright/test';
+
+export class LoginPage {
+    readonly username: Locator;
+    readonly password: Locator;
+    readonly submit: Locator;
+    readonly error: Locator;
+
+    constructor(private page: Page) {
+        this.username = page.locator("input[name='username']");
+        this.password = page.locator("input[name='password']");
+        this.submit = page.locator("button[type='submit']");
+        this.error = page.locator('p.error');
+    }
+
+    async open() {
+        await this.page.goto('/login');
+    }
+
+    async login(user: string, pwd: string) {
+        await this.username.fill(user);
+        await this.password.fill(pwd);
+        await this.submit.click();
+    }
+}
