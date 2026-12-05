@@ -1,7 +1,8 @@
 
 import { test, expect } from '@playwright/test';
-import { LoginPage } from './pages/LoginPage';
-import { TasksPage } from './pages/TasksPage';
+import { LoginPage } from '../pages/LoginPage';
+import { TasksPage } from '../pages/TasksPage';
+
 
 const PASSWORD = 'Passw0rd!99';
 let username: string;
