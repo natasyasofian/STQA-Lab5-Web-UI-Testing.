@@ -1,8 +1,9 @@
 
 import { test, expect } from '@playwright/test';
+import { LoginPage } from './pages/LoginPage';
+import { TasksPage } from './pages/TasksPage';
 
 const PASSWORD = 'Passw0rd!99';
-
 let username: string;
 
 test.beforeEach(async ({ request }) => {
@@ -20,53 +21,43 @@ test.beforeEach(async ({ request }) => {
 
 test('login, create task, mark completed, log out', async ({ page }) => {
 
-    // Step 1: Login
-    await page.goto('/login');
+    const login = new LoginPage(page);
+    const tasks = new TasksPage(page);
 
-    await page.locator("input[name='username']").fill(username);
-    await page.locator("input[name='password']").fill(PASSWORD);
+    // Login
+    await login.open();
+    await login.login(username, PASSWORD);
 
-    await page.getByRole('button', { name: 'Log in' }).click();
+    await expect(tasks.heading).toHaveText('My Tasks');
 
-    await expect(page.locator('h2')).toHaveText('My Tasks');
-
-    // Step 2: Create task
-    await page.getByRole('link', { name: '+ New Task' }).click();
-
-    await page.locator("input[name='title']").fill('Write Lab 5 report');
-
-    await page.getByRole('button', { name: 'Create Task' }).click();
+    // Create task
+    await tasks.createTask('Write Lab 5 report');
 
     await expect(
-        page.locator('tr').filter({ hasText: 'Write Lab 5 report' })
+        tasks.row('Write Lab 5 report')
     ).toBeVisible();
 
-    // Step 3: Mark task completed
-    const taskRow = page.locator('tr').filter({
-        hasText: 'Write Lab 5 report'
-    });
+    // Mark completed
+    await tasks.markDone('Write Lab 5 report');
 
-    await taskRow.locator('button.check-btn').click();
+    await expect(
+        tasks.row('Write Lab 5 report')
+    ).toHaveClass(/done/);
 
-    await expect(taskRow).toHaveClass(/done/);
-
-    // Step 4: Logout
-    await page.getByRole('link', { name: 'Log out' }).click();
+    // Logout
+    await tasks.logout();
 
     await expect(page).toHaveURL(/\/login$/);
 });
 
 test('wrong password shows an error', async ({ page }) => {
 
-    await page.goto('/login');
+    const login = new LoginPage(page);
 
-    await page.locator("input[name='username']").fill(username);
+    await login.open();
+    await login.login(username, 'WrongPassword123');
 
-    await page.locator("input[name='password']").fill('WrongPassword123');
-
-    await page.getByRole('button', { name: 'Log in' }).click();
-
-    await expect(page.locator('p.error')).toContainText(
+    await expect(login.error).toContainText(
         'Invalid username or password'
     );
 });
