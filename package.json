@@ -1,0 +1,13 @@
+
+{
+  "name": "stqa-lab5-web-ui-testing",
+  "version": "1.0.0",
+  "description": "Lab 5 - Web UI Automation with Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
